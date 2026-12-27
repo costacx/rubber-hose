@@ -1,0 +1,51 @@
+// scene.js: the example. A title card, a curtain, a robot that dances until its gauge says enough, and an iris that closes on a wink.
+import { run, ease, ramp, pop, beat, spring, mix } from './stage.js';
+import { shape, line, shine, oval, rect, at, inside, squash, hose, glove, shoe, face, swish, puff, note, stageSet, shade, curtain, valance, word, card, iris, K, W, L, M, D } from './toon.js';
+const { sin, cos, PI, max, min, floor, abs } = Math, T0 = 1.9, LAND = 2.9, HOT = 5.9, SNAP = 6.9, END = 8.0, DUR = 10.9, many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+
+// ---- the robot. (0, 0) is on the floor, between its feet ----
+const REST = { up: 0, lean: 0, neck: 0, tall: 1, lh: [-200, -300, -1.2], rh: [200, -300, 1.2], lf: [-78, 0, 0], rf: [78, 0, 0], lg: 'open', rg: 'open', needle: 0.3, tilt: 0, ears: 0, look: [0, 0], mouth: 0.8, eyes: [1, 1], brows: 0 };
+function robot(o = {}) {
+  const p = { ...REST, ...o }, hip = -300 - p.up, leg = (s, [x, y, r]) => { hose(s * 40, hip - 8, x, y - 78, s * (30 + 40 * max(0, -(hip + 300) / -60)) * -1, { w: 36, s: 26 * s }); at(x, y - 78, () => shoe(M, s), { r: r * s }); };
+  leg(-1, p.lf); leg(1, p.rf); at(0, hip, () => { const Y = -200 * p.tall; hose(-88 / Math.sqrt(p.tall), Y, p.lh[0], p.lh[1] - hip, p.lh[1] - hip < Y ? -70 : 70, { w: 33 }); at(p.lh[0], p.lh[1] - hip, () => glove(p.lg, 1), { r: p.lh[2] });
+    at(0, 0, () => {
+      const can = 'M-90 -216Q-92 -250 -58 -254Q0 -266 58 -254Q92 -250 92 -216Q118 -106 96 0Q92 32 56 40Q0 52 -56 40Q-92 32 -96 0Q-118 -106 -90 -216Z'; shape(can, L, 6); inside(can, () => { shape('M56 -266Q96 -106 46 54H146V-266Z', '#adadaa', 0); line('M-112 -184Q0 -162 112 -184M-114 -20Q0 2 112 -20', 5); for (let k = 0; k < 7; k++) { const u = (k - 3) / 3; for (const y of [-206, 6]) shape(oval(u * 92, y + 13 * (1 - u * u), 4.5), D, 0); } }); shape(can, null, 6); shine('M-84 -156Q-90 -96 -82 -44', 8);
+      shape(oval(0, -94, 54), W, 6); for (let k = 0; k <= 6; k++) { const a = PI + k * PI / 6; line(`M${cos(a) * 45} ${-90 + sin(a) * 45}L${cos(a) * 35} ${-90 + sin(a) * 35}`, k > 4 ? 7 : 4); } const a = PI * (1 + p.needle); line(`M0 -88L${cos(a) * 41} ${-88 + sin(a) * 41}`, 6); shape(oval(0, -88, 7), K, 0); shape(rect(-22, -68, 44, 12), K, 0);
+    }, squash(p.tall));
+    const nx = p.lean * p.neck / 200, ny = Y - 82 - p.neck; if (p.neck > 6) { hose(0, Y - 40, nx, ny + 10, p.lean * 0.2, { w: 46, color: M, s: p.lean }); for (let k = 1; k < p.neck / 26; k++) { const y = Y - 44 - k * 26; if (y > ny + 26) line(`M-19 ${y}Q0 ${y + 9} 19 ${y}`, 4); } } else shape(`M-22 ${Y - 100}H22V${Y - 48}Q0 ${Y - 38} -22 ${Y - 48}Z`, M, 5);
+    at(nx, ny, () => {
+      const w = 30 * sin(p.tilt * 9) + p.ears * 8; line(`M20 -236Q${-14 + w * 0.3} -262 ${26 + w * 0.6} -284Q${66 + w} -304 ${34 + w} -330`, 9); shape(oval(32 + w, -346, 20), M, 5); shine(`M${22 + w} -352Q${26 + w} -360 ${34 + w} -360`, 5);
+      for (const s of [-1, 1]) { const e = p.ears * 10; shape(`M${s * 130} -166H${s * (156 + e)}Q${s * (172 + e)} -166 ${s * (172 + e)} -148V-96Q${s * (172 + e)} -78 ${s * (156 + e)} -78H${s * 130}Z`, D, 5); shape(oval(s * (176 + e), -122, 13, 22), M, 5); }
+      shape('M-118 -238Q0 -254 118 -238Q142 -234 144 -208Q152 -120 140 -30Q136 -4 112 0Q0 14 -112 0Q-136 -4 -140 -30Q-152 -120 -144 -208Q-142 -234 -118 -238Z', M, 6); shine('M-122 -196Q-120 -218 -98 -220', 7); for (const [x, y] of [[-124, -20], [124, -20], [124, -218]]) shape(oval(x, y, 6), D, 3);
+      const scr = 'M-94 -218Q0 -230 94 -218Q116 -214 118 -192Q124 -116 114 -44Q110 -24 90 -20Q0 -10 -90 -20Q-110 -24 -114 -44Q-124 -116 -118 -192Q-116 -214 -94 -218Z'; shape(scr, W, 5); inside(scr, () => at(0, -104, () => face(p))); shape(scr, null, 5);
+    }, { r: p.tilt }); if (p.neck < 60) at(0, Y - 40, () => { shape('M0 0L-48 -28Q-60 0 -48 28ZM0 0L50 -28Q62 0 50 28Z', W, 5); shape(oval(0, 0, 14, 16), W, 5); line('M-36 -10L-18 -2M36 -10L20 -2', 3.4); });
+    hose(88 / Math.sqrt(p.tall), Y, p.rh[0], p.rh[1] - hip, p.rh[1] - hip < Y ? 70 : -70, { w: 33 }); at(p.rh[0], p.rh[1] - hip, () => glove(p.rg, -1), { r: p.rh[2] }); }, { r: p.lean * 0.001 });
+}
+// ---- how it dances: one kick on each beat, to one side and to the other ----
+function dance(t) {
+  const { n, u, hop } = beat(t, LAND), s = n % 2 ? 1 : -1, k = hop ** 0.8, kick = [s * (78 + 122 * k), -118 * k, -0.75 * k], stay = [-s * 60, 0, 0], big = n >= 4, a = sin((n + u) * PI), swing = (q) => [q * (205 + 20 * k), -330 - 200 * (s * q < 0 ? k : 0) + 60 * (s * q > 0 ? k : 0), q * (s * q < 0 ? 0.25 + 0.9 * (1 - k) : 1.2 + 0.7 * k)];
+  return { up: -26 + 44 * k, lean: -s * 40 * k, tilt: 0.13 * -s * k + 0.02 * a, tall: 1 - 0.09 * (1 - k) * (1 - k) + 0.03 * k, lf: s < 0 ? kick : stay, rf: s > 0 ? kick : stay, lh: swing(-1), rh: swing(1), lg: big ? 'wide' : 'open', rg: big ? 'point' : 'open', needle: 0.25 + 0.1 * n + 0.07 * sin(t * 30), look: [s * 0.8 * k, 0], mouth: 0.35 + 0.65 * k, brows: k };
+}
+function show(t) {   // everything that happens on the stage
+  stageSet(); let p, x = 366, y = 1124, sh = 1, extra = null;
+  if (t < LAND) { const k = ramp(t, LAND - 0.4, 0.4); y = 1124 - 1300 * (1 - k * k); sh = k * k; p = { tall: 1.14, up: 20, lh: [-190, -560, -0.2], rh: [190, -560, 0.2], lf: [-60, 30, 0.5], rf: [60, 30, 0.5], lg: 'wide', rg: 'wide', mouth: 1, brows: 1.2 }; }
+  else if (t < HOT) { p = dance(t); const l = t - LAND; if (l < 0.17) p = { ...p, tall: 0.68, up: -110, lh: [-230, -210, -1.5], rh: [230, -210, 1.5] }; extra = () => { const { n, u } = beat(t, LAND), s = n % 2 ? 1 : -1; if (u > 0.2 && u < 0.8) swish(x + s * 170, 990, 70, s > 0 ? 0.5 : PI - 0.5); if (l < 0.5) for (const q of [-1, 1]) puff(x + q * (150 + 160 * l), 1096, l * 2, 46); }; }
+  else if (t < SNAP) { const l = t - HOT, q = floor(t * 12) % 2 ? 1 : -1, up = ease(ramp(l, 0.32, 0.5)); x += q * 5 * (1 - up * 0.5); p = { needle: 1.02 + 0.03 * q, neck: 235 * up, tall: 1 + 0.16 * up, lean: 26 * sin(l * 9) * up, tilt: q * 0.03, ears: 1.2 + q * 0.6, lh: [-190 + 20 * up, -330 + 150 * up, -1.3 + 1.8 * up], rh: [190 - 20 * up, -330 + 150 * up, 1.3 - 1.8 * up], lg: 'wide', rg: 'wide', mouth: 0.4 + 0.6 * up, brows: 1.5, look: [0, 0.4] }; extra = () => { for (let i = 0; i < 6; i++) { const k = ramp(l, 0.05 + 0.13 * i, 0.4); for (const s of [-1, 1]) puff(x + s * (215 + 90 * k), 610 - 200 * up - 60 * k + 18 * (i % 2), k, 38); } }; }
+  else { const l = t - SNAP, b = l < 0.09 ? 1 : spring(t, SNAP + 0.09, { speed: 2.6, stop: 5 }), w = ramp(t, 7.45, 0.12); p = { tall: 1 - 0.4 * b, up: -90 * max(0, b), neck: max(0, -90 * b), tilt: 0.1 * b, needle: 0.12, lh: [-200, -250 - 40 * b, -1.3], rh: mix([210, -260, 1.4], [200, -560, 0.1], ease(ramp(t, 7.15, 0.3))), rg: t > 7.25 ? 'thumb' : 'wide', eyes: [1, w > 0 ? 0 : 1], mouth: 0.75, brows: w }; extra = () => { if (l < 0.5) for (const q of [-1, 1]) puff(x + q * (160 + 200 * l), 1096, l * 2, 50); }; }
+  if (t > LAND && t < HOT) many(5, (i) => { const k = ((t - LAND) * 0.55 + i * 0.37) % 1, s = i % 2 ? 1 : -1; note(360 + s * (215 + 65 * sin(i * 3 + k * 5)), 760 - 520 * k, i % 3 === 0, { r: 0.3 * sin(k * 9 + i), s: min(1, k * 6, (1 - k) * 6) }); });
+  shade(x + 10, 1130, 190, sh); at(x, y, () => robot(p), { s: 0.88 }); if (extra) extra();
+  curtain(ease(ramp(t, 2.0, 0.75))); valance();
+}
+function draw(t) {
+  if (t < 1.75) { card(); const { n, u } = beat(t, 0, 0.5); word('the', 360, 548, 60, { color: L }); word('DANCING', 360, 660, 98, { edge: 5, wave: 16, k: (n + u) / 2 }); word('ROBOT', 360, 780, 98, { edge: 5, wave: 16, k: (n + u) / 2 + 0.5 }); word('a rubber hose cartoon', 360, 950, 40, { color: L }); return iris(360, 640, 900 * ease(ramp(t, 0, 0.3)) * (1 - ease(ramp(t, 1.45, 0.25)))); }
+  if (t < END) { show(t); const open = ease(ramp(t, 1.75, 0.35)), a = ease(ramp(t, 7.2, 0.3)), b = ease(ramp(t, 7.75, 0.2)); return (open < 1 || a > 0) && iris(mix(360, 372, a), mix(640, 520, a), (a > 0 ? mix(900, 205, a) * (1 - b) : 900 * open)); }
+  // the signature
+  const u = t - END, { hop, n } = beat(u, 0.35, 0.5), k = pop(u, 0.05, 0.4); shape(rect(-10, -10, 740, 1300), K, 0); inside(oval(360, 440, 268 * k + 0.1), () => { at(0, -170, () => stageSet()); at(360, 1040, () => robot({ up: -14 + 18 * hop, tilt: 0.07 * (n % 2 ? 1 : -1) * hop, tall: 0.97 + 0.05 * hop, lh: [-170, -330, -1.1], rh: [214, -470 - 30 * hop, 0.1 + 0.4 * sin(u * 12)], eyes: u > 1.9 && u < 2.3 ? [1, 0] : [1, 1], mouth: 0.4 + 0.5 * hop, brows: hop, needle: 0.4 + 0.2 * hop }), { s: 0.92 }); }); line(oval(360, 440, 274 * k + 0.1), 7, W); line(oval(360, 440, 288 * k + 0.1), 2.5, L);
+  if (u > 0.55) word('MADE BY', 360, 830, 46, { color: L, space: 6 }); const j = pop(u, 0.75, 0.35); if (j) at(360, 940, () => word('COSTACX', 0, 0, 124, { wave: 14, k: u / 1.0 }), { s: j }); const q = pop(u, 1.25, 0.35); if (q) at(360, 1070, () => { shape('M-222 -56H222Q244 -56 244 -34V20Q244 42 222 42H-222Q-244 42 -244 20V-34Q-244 -56 -222 -56Z', W, 0); word('costacx.com', 0, 18, 66, { color: K }); }, { s: q });
+}
+// ---- the band: a tune of our own, in eighths of 0.25 seconds. 0 is a rest ----
+const TUNE = [72, 76, 79, 76, 81, 0, 79, 76, 84, 0, 81, 79, 76, 79, 74, 0], BASS = [48, 55, 53, 48, 48, 57, 55, 43], CHORD = [[64, 67, 72], [64, 67, 72], [65, 69, 72], [64, 67, 72], [64, 67, 72], [65, 69, 72], [65, 67, 71], [65, 67, 71]];
+const music = [...TUNE.flatMap((n, i) => n ? [[T0 + i * 0.25, 'piano', 1, n], [T0 + i * 0.25, 'piano', 0.5, n + 12]] : []), ...BASS.flatMap((n, i) => [[T0 + i * 0.5, 'tuba', 0.8, n], ...CHORD[i].map((c) => [T0 + 0.25 + i * 0.5, 'piano', 0.42, c]), [T0 + 0.25 + i * 0.5, 'brush', 0.6]]), ...[72, 76, 79].map((n, i) => [0.1 + i * 0.16, 'piano', 0.7, n]), ...[84, 79].map((n, i) => [0.6 + i * 0.3, 'piano', 0.7, n]),
+  ...[[0.1, 79], [0.35, 81], [0.6, 83], [0.85, 84], [1.35, 79], [1.6, 84]].map(([s, n]) => [END + s, 'piano', 0.9, n]), ...[[0.1, 43], [0.6, 55], [1.1, 48], [1.6, 48]].map(([s, n]) => [END + s, 'tuba', 0.8, n]), ...[60, 64, 67, 72].map((n) => [END + 1.6, 'piano', 0.6, n])];
+const sounds = [[0, 'film', 0.8], ...music, [2.0, 'whoosh', 0.5], [LAND, 'thud', 1], [HOT, 'ring', 0.4], [HOT + 0.3, 'slide', 0.9], [SNAP, 'boing', 1], [SNAP, 'thud', 0.8], [7.45, 'blip', 0.5], [END + 1.28, 'pop', 0.6]];   // [second, type, volume, note]
+run({ draw, dur: DUR, sounds });
