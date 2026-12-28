@@ -9,7 +9,7 @@ description: >-
 license: MIT
 metadata:
   author: Ricardo Xalma (CostaCX)
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Rubber Hose
@@ -38,6 +38,8 @@ Answer, and write the title cards, in the user's language.
 6. **Video:** `python3 scripts/capture.py FOLDER video` writes `video.mp4` with its music. Watch it, and listen to it, before delivering it.
 
 `MANUAL.md` has every tool, a worked example and ready-made prompts.
+
+`references/style.md` has the numbers behind the look, a palette, times and five subjects: read it before you choose colours and speeds. `examples/donut.js` is a second, shorter scene.
 
 ## How it moves
 
